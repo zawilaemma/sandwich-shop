@@ -1,0 +1,12 @@
+{
+  "appName": "OWASP Sandwich Shop (Test)",
+  "port": 3001,
+  "host": "127.0.0.1",
+  "jwtSecret": "sandwich-test-secret-2025",
+  "dbPath": ":memory:",
+  "backupPath": "backups/sandwich-shop.db.bak",
+  "debugMode": true,
+  "logLevel": "error",
+  "version": "1.0.0-test",
+  "owaspEdition": "2025"
+}
