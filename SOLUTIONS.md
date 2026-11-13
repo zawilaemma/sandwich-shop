@@ -1,11 +1,11 @@
-# 📖 OWASP Sandwich Shop - Solutions Manual
+# 📖 Vulnerable Sandwich Shop - Solutions Manual
 
-> ⚠️ **SPOILER ALERT:** This document contains technical walkthroughs and remediation strategies for all challenges in the **OWASP Sandwich Shop**. Use this guide for training, grading, and defensive reference.
+> ⚠️ **SPOILER ALERT:** This document contains technical walkthroughs and remediation strategies for all challenges in the **Vulnerable Sandwich Shop**. Use this guide for training, grading, and defensive reference.
 
 ---
 
 ## 1. Bite Off More Than You Can Chew (IDOR)
-- **OWASP Category:** `A01:2025 - Broken Access Control`
+- **Category:** `Broken Access Control`
 - **Solution:**
   1. Log in as a customer:
      ```bash
@@ -18,7 +18,7 @@
      curl http://localhost:3000/api/orders/1 \
        -H "Authorization: Bearer <TOKEN>"
      ```
-  3. The server returns the admin's secret order data, solving the challenge.
+  3. The server returns the admin's secret order data.
 - **Remediation:**
   Enforce authorization checks in the controller:
   ```js
@@ -30,7 +30,7 @@
 ---
 
 ## 2. The Breadwinner (Privilege Escalation)
-- **OWASP Category:** `A01:2025 - Broken Access Control`
+- **Category:** `Broken Access Control`
 - **Solution:**
   Send a `PUT` request to `/api/users/profile` with `role: "admin"`:
   ```bash
@@ -48,7 +48,7 @@
 ---
 
 ## 3. Recipe Leak (Exposed Backup)
-- **OWASP Category:** `A02:2025 - Security Misconfiguration`
+- **Category:** `Security Misconfiguration`
 - **Solution:**
   Fetch the exposed database backup:
   ```bash
@@ -60,7 +60,7 @@
 ---
 
 ## 4. Spilled Mayo (Verbose Debug Disclosure)
-- **OWASP Category:** `A02:2025 - Security Misconfiguration`
+- **Category:** `Security Misconfiguration`
 - **Solution:**
   Send a request to the debug endpoint:
   ```bash
@@ -72,7 +72,7 @@
 ---
 
 ## 5. Stale Slices (Supply Chain Failures)
-- **OWASP Category:** `A03:2025 - Software Supply Chain Failures`
+- **Category:** `Software Supply Chain Failures`
 - **Solution:**
   Inspect `package.json` or run `npm audit` to identify outdated or vulnerable dependencies.
 - **Remediation:**
@@ -81,7 +81,7 @@
 ---
 
 ## 6. Plain Rye (Weak Cryptography)
-- **OWASP Category:** `A04:2025 - Cryptographic Failures`
+- **Category:** `Cryptographic Failures`
 - **Solution:**
   Lookup the admin's MD5 hash `0192023a7bbd73250516f069df18b500` in a rainbow table (e.g. crackstation.net) -> `admin123`.
   Log in using `admin@sandwich.shop` / `admin123`.
@@ -91,7 +91,7 @@
 ---
 
 ## 7. Order By 1=1 (SQL Injection)
-- **OWASP Category:** `A05:2025 - Injection`
+- **Category:** `Injection`
 - **Solution:**
   Navigate to the search bar and input:
   `' OR 1=1 --`
@@ -108,7 +108,7 @@
 ---
 
 ## 8. Extra Spicy Script (Stored XSS)
-- **OWASP Category:** `A05:2025 - Injection`
+- **Category:** `Injection`
 - **Solution:**
   Submit a review containing:
   ```html
@@ -124,7 +124,7 @@
 ---
 
 ## 9. Negative Calorie Sub (Insecure Design)
-- **OWASP Category:** `A06:2025 - Insecure Design`
+- **Category:** `Insecure Design`
 - **Solution:**
   Submit an order with negative quantities or coupon `FREESUB2025`:
   ```bash
@@ -140,7 +140,7 @@
 ---
 
 ## 10. Sub-Standard Login (Authentication Failures)
-- **OWASP Category:** `A07:2025 - Authentication Failures`
+- **Category:** `Authentication Failures`
 - **Solution:**
   Send 5 rapid incorrect passwords to `/api/auth/login`.
 - **Remediation:**
@@ -149,7 +149,7 @@
 ---
 
 ## 11. Polluted Panini (Prototype Pollution)
-- **OWASP Category:** `A08:2025 - Software or Data Integrity Failures`
+- **Category:** `Software or Data Integrity Failures`
 - **Solution:**
   Import custom recipe:
   ```bash
@@ -163,7 +163,7 @@
 ---
 
 ## 12. Receipt on the Counter (Logging Failures)
-- **OWASP Category:** `A09:2025 - Security Logging and Alerting Failures`
+- **Category:** `Security Logging and Alerting Failures`
 - **Solution:**
   Access the server logs:
   ```bash
@@ -175,7 +175,7 @@
 ---
 
 ## 13. Fail-Open Feast (Mishandling Exceptions)
-- **OWASP Category:** `A10:2025 - Mishandling of Exceptional Conditions`
+- **Category:** `Mishandling of Exceptional Conditions`
 - **Solution:**
   Order sandwich ID 9 with an invalid non-string `vipToken`:
   ```bash

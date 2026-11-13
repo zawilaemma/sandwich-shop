@@ -1,15 +1,12 @@
 const express = require('express');
 const router = express.Router();
-const challengeService = require('../lib/challengeService');
 const { getLogContents } = require('../lib/logger');
 
 /**
  * GET /api/debug/env
- * VULNERABLE TO SENSITIVE INFO DISCLOSURE (A02:2025 - Security Misconfiguration)
+ * Environment diagnostics
  */
 router.get('/env', (req, res) => {
-  challengeService.solve('verbose_debug');
-
   res.json({
     debug: true,
     nodeEnv: process.env.NODE_ENV || 'development',
@@ -29,21 +26,19 @@ router.get('/env', (req, res) => {
 
 /**
  * GET /api/debug/error
- * Deliberately triggers unhandled error to show verbose stack trace
+ * Diagnostic test error endpoint
  */
 router.get('/error', (req, res, next) => {
-  challengeService.solve('verbose_debug');
   const err = new Error('Diagnostic simulated unhandled exception: Failed to process deli slicer calibration');
   err.stack = err.stack + '\n    at DeliSlicerService.calibrate (/app/services/deli.js:42:15)';
   next(err);
 });
 
 /**
- * GET /logs/app.log
- * VULNERABLE TO LOG EXPOSURE (A09:2025 - Security Logging Failures)
+ * GET /api/debug/logs
+ * Application log viewer
  */
 router.get('/logs', (req, res) => {
-  challengeService.solve('sensitive_logging');
   const contents = getLogContents();
   res.setHeader('Content-Type', 'text/plain');
   return res.send(contents || '# Log file empty\n');

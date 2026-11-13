@@ -2,10 +2,6 @@ const express = require('express');
 const router = express.Router();
 const { getDb } = require('../lib/db');
 const { hash, authorize, authenticateUser } = require('../lib/insecurity');
-const challengeService = require('../lib/challengeService');
-
-// In-memory counter for rapid failed attempts tracking (A07:2025 demo)
-let failedAttempts = 0;
 
 /**
  * POST /api/auth/register
@@ -18,7 +14,7 @@ router.post('/register', (req, res) => {
 
   const db = getDb();
   try {
-    const passwordHash = hash(password); // Unsalted MD5
+    const passwordHash = hash(password);
     const stmt = db.prepare('INSERT INTO users (email, passwordHash, name, role, balance, address) VALUES (?, ?, ?, ?, ?, ?)');
     const result = stmt.run(email, passwordHash, name || 'Customer', 'customer', 25.00, address || '');
     
@@ -44,7 +40,6 @@ router.post('/register', (req, res) => {
 
 /**
  * POST /api/auth/login
- * VULNERABLE: No rate limiting (A07:2025), weak MD5 hash (A04:2025)
  */
 router.post('/login', (req, res) => {
   const { email, password } = req.body;
@@ -58,17 +53,7 @@ router.post('/login', (req, res) => {
   const user = db.prepare('SELECT * FROM users WHERE email = ? AND passwordHash = ?').get(email, passwordHash);
 
   if (!user) {
-    failedAttempts++;
-    // If someone does multiple rapid brute-force attempts without lockout
-    if (failedAttempts >= 5) {
-      challengeService.solve('brute_force_login');
-    }
     return res.status(401).json({ error: 'Invalid email or password' });
-  }
-
-  // If successfully logged in as admin with cracked/bruteforced credentials
-  if (user.role === 'admin') {
-    challengeService.solve('weak_crypto');
   }
 
   const token = authorize(user);

@@ -12,7 +12,7 @@
   },
   {
     "id": 2,
-    "name": "SQLi Pastrami on Rye",
+    "name": "Peppered Pastrami on Rye",
     "category": "Artisan Melts",
     "description": "Warm house-cured peppered beef pastrami piled high with melted Swiss cheese, spicy brown mustard, and sauerkraut on seeded marbled rye.",
     "price": 13.49,
@@ -89,7 +89,7 @@
   },
   {
     "id": 9,
-    "name": "Admin Truffle Wagyu Melt",
+    "name": "Truffle Wagyu Melt",
     "category": "Chef Specials",
     "description": "A5 Miyazaki Wagyu ribeye shaved ultra-thin, black winter truffle butter, caramelized sweet onions, and 24-month Comte cheese on gold-leaf brioche.",
     "price": 49.99,

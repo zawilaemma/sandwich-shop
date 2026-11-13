@@ -1,75 +1,9 @@
-// OWASP Sandwich Shop - Single Page Application Client
+// Vulnerable Sandwich Shop - Single Page Application Client
 let currentUser = null;
 let sandwiches = [];
 let cart = JSON.parse(localStorage.getItem('cart') || '[]');
 let currentSandwichForReview = null;
 let selectedCategory = 'all';
-
-// Audio Context for Challenge Solved chime
-function playChime() {
-  try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(523.25, ctx.currentTime); // C5
-    osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.1); // E5
-    osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.2); // G5
-    osc.frequency.setValueAtTime(1046.50, ctx.currentTime + 0.3); // C6
-    gain.gain.setValueAtTime(0.3, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.7);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + 0.7);
-  } catch (e) {
-    // Audio might be blocked by browser autoplay policy
-  }
-}
-
-// Toast notification for solved challenges
-function showChallengeToast(challenge) {
-  playChime();
-  const container = document.getElementById('toast-container');
-  if (!container) return;
-
-  const toast = document.createElement('div');
-  toast.className = 'challenge-toast';
-  const stars = '★'.repeat(challenge.difficulty) + '☆'.repeat(5 - challenge.difficulty);
-
-  toast.innerHTML = `
-    <h4>🎉 Challenge Solved!</h4>
-    <div style="font-weight:700; font-size:0.95rem; margin: 4px 0;">${challenge.name}</div>
-    <div style="font-size:0.75rem; color:#facc15; margin-bottom:4px;">${challenge.category} | ${stars}</div>
-    <p>${challenge.description}</p>
-  `;
-
-  container.appendChild(toast);
-  setTimeout(() => {
-    toast.style.opacity = '0';
-    toast.style.transform = 'translateY(10px)';
-    toast.style.transition = 'all 0.4s ease';
-    setTimeout(() => toast.remove(), 400);
-  }, 6000);
-}
-
-// Setup Server-Sent Events (SSE) for Real-Time Challenge Alerts
-function initSSE() {
-  const evtSource = new EventSource('/api/challenges/events');
-  evtSource.onmessage = (event) => {
-    try {
-      const data = JSON.parse(event.data);
-      if (data.type === 'solved') {
-        showChallengeToast(data.challenge);
-        loadScoreboard();
-      } else if (data.type === 'reset') {
-        loadScoreboard();
-      }
-    } catch (e) {
-      console.error('SSE parse error:', e);
-    }
-  };
-}
 
 // Check Authentication Status
 async function checkAuth() {
@@ -133,11 +67,9 @@ async function loadSandwiches(category = 'all', searchQuery = '') {
     sandwiches = data.sandwiches || [];
     renderSandwiches();
 
-    // If search had a query, display status
     const searchStatus = document.getElementById('search-status');
     if (searchStatus) {
       if (searchQuery) {
-        // Intentionally demonstrates reflected XSS if searchQuery contains HTML
         searchStatus.innerHTML = `Search results for: <strong>${searchQuery}</strong> (${sandwiches.length} found)`;
         searchStatus.style.display = 'block';
       } else {
@@ -325,7 +257,7 @@ async function checkout() {
   }
 }
 
-// Reviews & Stored XSS Rendering
+// Reviews
 async function openReviewsModal(sandwichId, sandwichName) {
   currentSandwichForReview = sandwichId;
   const title = document.getElementById('reviews-modal-title');
@@ -349,7 +281,6 @@ async function loadReviews(sandwichId) {
       return;
     }
 
-    // Intentionally renders comment via innerHTML for Stored XSS demonstration (A05:2025)
     container.innerHTML = reviews.map(r => `
       <div style="background:#f8fafc; padding:0.85rem; border-radius:8px; margin-bottom:0.75rem; border:1px solid #e2e8f0;">
         <div style="display:flex; justify-content:space-between; margin-bottom:0.35rem;">
@@ -402,78 +333,7 @@ async function submitReview() {
   }
 }
 
-// Scoreboard
-async function loadScoreboard(filterCategory = 'all') {
-  try {
-    const res = await fetch('/api/challenges');
-    const data = await res.json();
-    const { stats, challenges } = data;
-
-    // Update progress bar
-    const fill = document.getElementById('scoreboard-progress-fill');
-    const text = document.getElementById('scoreboard-progress-text');
-    if (fill) fill.style.width = `${stats.percentage}%`;
-    if (text) text.textContent = `${stats.solved} / ${stats.total} Challenges Solved (${stats.percentage}%)`;
-
-    // Filter table
-    const tbody = document.getElementById('challenges-tbody');
-    if (!tbody) return;
-
-    let filtered = challenges;
-    if (filterCategory !== 'all') {
-      filtered = challenges.filter(c => c.category.includes(filterCategory));
-    }
-
-    tbody.innerHTML = filtered.map(c => {
-      const stars = '★'.repeat(c.difficulty) + '☆'.repeat(5 - c.difficulty);
-      return `
-        <tr class="challenge-row ${c.solved ? 'solved' : ''}">
-          <td>
-            <div style="font-weight:700; font-size:0.95rem;">${c.name}</div>
-            <div style="font-size:0.8rem; color:#64748b;">${c.description}</div>
-            <div id="hint-${c.id}" style="display:none; margin-top:6px; font-size:0.8rem; background:#fef3c7; color:#92400e; padding:6px 10px; border-radius:6px;">
-              💡 <strong>Hint:</strong> ${c.hint}
-            </div>
-          </td>
-          <td><span class="badge badge-info">${c.category}</span></td>
-          <td class="star-rating">${stars}</td>
-          <td>
-            <button class="btn btn-outline btn-sm" onclick="toggleHint('${c.id}')" style="padding:2px 8px; font-size:0.75rem;">Hint</button>
-          </td>
-          <td>
-            ${c.solved
-              ? '<span class="badge badge-success">✓ SOLVED</span>'
-              : '<span class="badge" style="background:#e2e8f0; color:#64748b;">UNSOLVED</span>'}
-          </td>
-        </tr>
-      `;
-    }).join('');
-  } catch (err) {
-    console.error('Failed to load scoreboard:', err);
-  }
-}
-
-function toggleHint(id) {
-  const el = document.getElementById(`hint-${id}`);
-  if (el) {
-    el.style.display = el.style.display === 'none' ? 'block' : 'none';
-  }
-}
-
-async function resetScoreboard() {
-  if (!confirm('Are you sure you want to reset all challenge progress?')) return;
-  try {
-    const res = await fetch('/api/challenges/reset', { method: 'POST' });
-    if (res.ok) {
-      loadScoreboard();
-      showToast('Scoreboard reset to 0% progress');
-    }
-  } catch (err) {
-    alert('Reset failed: ' + err.message);
-  }
-}
-
-// Recipe Import (Prototype Pollution Challenge)
+// Recipe Import
 async function importCustomRecipe() {
   const jsonInput = document.getElementById('recipe-json')?.value;
   if (!jsonInput) {
@@ -495,7 +355,7 @@ async function importCustomRecipe() {
   }
 }
 
-// User Profile Update (Privilege Escalation Challenge)
+// User Profile Update
 function openProfileModal() {
   if (!currentUser) return;
   document.getElementById('profile-name').value = currentUser.name || '';
@@ -584,6 +444,9 @@ function logout() {
 function openModal(id) {
   const el = document.getElementById(id);
   if (el) el.classList.add('open');
+  if (id === 'cart-modal') {
+    renderCart();
+  }
 }
 
 function closeModal(id) {
@@ -595,7 +458,7 @@ function showToast(msg) {
   const container = document.getElementById('toast-container');
   if (!container) return;
   const toast = document.createElement('div');
-  toast.className = 'challenge-toast';
+  toast.className = 'toast-notification';
   toast.style.borderLeftColor = '#3b82f6';
   toast.innerHTML = `<p style="margin:0; font-weight:600; color:white;">${msg}</p>`;
   container.appendChild(toast);
@@ -612,23 +475,13 @@ function switchView(viewName) {
 
   const targetView = document.getElementById(`view-${viewName}`);
   if (targetView) targetView.style.display = 'block';
-
-  if (viewName === 'scoreboard') {
-    loadScoreboard();
-  }
 }
 
 // Initialization on DOM Load
 window.addEventListener('DOMContentLoaded', () => {
-  initSSE();
   checkAuth();
   loadSandwiches();
   updateCartBadge();
-
-  // Handle URL hash navigation (e.g. #scoreboard)
-  if (window.location.hash === '#scoreboard') {
-    switchView('scoreboard');
-  }
 
   // Search input handler
   const searchBtn = document.getElementById('search-btn');

@@ -2,13 +2,12 @@ const express = require('express');
 const router = express.Router();
 const path = require('path');
 const fs = require('fs');
-const challengeService = require('../lib/challengeService');
 
 const backupsDir = path.join(__dirname, '..', 'backups');
 
 /**
  * GET /backups/
- * Directory listing or file download vulnerable to exposure (A02:2025)
+ * List backup files
  */
 router.get('/', (req, res) => {
   if (!fs.existsSync(backupsDir)) {
@@ -36,15 +35,20 @@ router.get('/', (req, res) => {
  */
 router.get('/:file', (req, res) => {
   const filename = req.params.file;
-  const filePath = path.join(backupsDir, filename);
+  const resolvedBackupsDir = path.resolve(backupsDir);
+  const filePath = path.resolve(backupsDir, filename);
 
-  if (!fs.existsSync(filePath)) {
-    return res.status(404).json({ error: `File ${filename} not found` });
+  if (
+    !filename ||
+    filename !== path.basename(filename) ||
+    filename.includes('..') ||
+    !filePath.startsWith(resolvedBackupsDir + path.sep)
+  ) {
+    return res.status(403).json({ error: 'Access denied' });
   }
 
-  // Solves challenge if the database backup is retrieved
-  if (filename.includes('sandwich-shop.db.bak') || filename.endsWith('.db') || filename.endsWith('.bak')) {
-    challengeService.solve('exposed_backup');
+  if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
+    return res.status(404).json({ error: `File ${filename} not found` });
   }
 
   return res.sendFile(filePath);

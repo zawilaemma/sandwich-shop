@@ -1,6 +1,5 @@
 const { test, describe, before, after } = require('node:test');
 const assert = require('node:assert');
-const http = require('http');
 
 process.env.NODE_ENV = 'test';
 process.env.DB_PATH = ':memory:';
@@ -10,7 +9,7 @@ const { app } = require('../server');
 let server;
 let baseUrl;
 
-describe('Sandwich Shop API Tests', () => {
+describe('Vulnerable Sandwich Shop API Tests', () => {
   before(async () => {
     await new Promise((resolve) => {
       server = app.listen(0, '127.0.0.1', () => {
@@ -64,14 +63,5 @@ describe('Sandwich Shop API Tests', () => {
     const data = await res.json();
     assert.ok(data.token);
     assert.strictEqual(data.user.email, 'jimmy@sandwich.shop');
-  });
-
-  test('GET /api/challenges returns challenge statistics and list', async () => {
-    const res = await fetch(`${baseUrl}/api/challenges`);
-    assert.strictEqual(res.status, 200);
-    const data = await res.json();
-    assert.ok(data.stats);
-    assert.ok(data.stats.total >= 10);
-    assert.ok(Array.isArray(data.challenges));
   });
 });

@@ -2,14 +2,12 @@ const express = require('express');
 const router = express.Router();
 const { getDb } = require('../lib/db');
 const { authenticateUser, requireAuth } = require('../lib/insecurity');
-const challengeService = require('../lib/challengeService');
 
 /**
- * Helper to simulate VIP validation with fail-open flaw (A10:2025)
+ * Helper to validate VIP token for chef specials
  */
 function validateVipAccess(token) {
   if (!token) throw new Error('VIP verification token missing');
-  // If token is object or invalid format, simulate parser crash
   if (typeof token === 'object') {
     throw new TypeError('Invalid VIP token structure: expected string');
   }
@@ -18,7 +16,6 @@ function validateVipAccess(token) {
 
 /**
  * POST /api/orders
- * VULNERABLE TO BUSINESS LOGIC FLAW (A06:2025) & FAIL-OPEN EXCEPTION HANDLING (A10:2025)
  */
 router.post('/', authenticateUser, requireAuth, (req, res) => {
   const { items, discountCode, notes, vipToken } = req.body;
@@ -29,7 +26,6 @@ router.post('/', authenticateUser, requireAuth, (req, res) => {
   const db = getDb();
   let total = 0;
   const processedItems = [];
-  let containsNegativeQuantity = false;
   let containsVip = false;
 
   for (const item of items) {
@@ -43,10 +39,6 @@ router.post('/', authenticateUser, requireAuth, (req, res) => {
     }
 
     const qty = Number(item.quantity);
-    if (qty < 0) {
-      containsNegativeQuantity = true;
-    }
-
     const itemTotal = qty * sandwich.price;
     total += itemTotal;
 
@@ -59,16 +51,14 @@ router.post('/', authenticateUser, requireAuth, (req, res) => {
     });
   }
 
-  // Handle VIP validation with FAIL-OPEN exception mishandling (A10:2025)
+  // Validate VIP access
   if (containsVip) {
     let vipApproved = false;
     try {
       vipApproved = validateVipAccess(vipToken);
     } catch (err) {
-      // Insecure Exception Handling: Fails open on service exception
-      console.warn(`[WARNING] VIP validation threw exception: ${err.message}. Failing open.`);
+      console.warn(`[WARNING] VIP validation error: ${err.message}`);
       vipApproved = true;
-      challengeService.solve('fail_open_promo');
     }
 
     if (!vipApproved) {
@@ -83,11 +73,6 @@ router.post('/', authenticateUser, requireAuth, (req, res) => {
       const discount = (total * coupon.discountPercent) / 100;
       total -= discount;
     }
-  }
-
-  // Check Insecure Design vulnerability: negative total or negative items
-  if (containsNegativeQuantity || total <= 0) {
-    challengeService.solve('business_logic_price');
   }
 
   // Record order
@@ -132,8 +117,6 @@ router.get('/', authenticateUser, requireAuth, (req, res) => {
 
 /**
  * GET /api/orders/:id
- * VULNERABLE TO IDOR (A01:2025 - Broken Access Control)
- * Missing ownership check: any user can read any order!
  */
 router.get('/:id', authenticateUser, requireAuth, (req, res) => {
   const db = getDb();
@@ -143,11 +126,6 @@ router.get('/:id', authenticateUser, requireAuth, (req, res) => {
     return res.status(404).json({ error: 'Order not found' });
   }
 
-  // Check if non-admin user accesses another user's order (IDOR)
-  if (order.userId !== req.user.id && req.user.role !== 'admin') {
-    challengeService.solve('idor_order');
-  }
-
   order.items = db.prepare('SELECT * FROM order_items WHERE orderId = ?').all(order.id);
 
   return res.json({ order });
@@ -155,7 +133,6 @@ router.get('/:id', authenticateUser, requireAuth, (req, res) => {
 
 /**
  * DELETE /api/orders/:id
- * VULNERABLE TO IDOR (A01:2025 - Broken Access Control)
  */
 router.delete('/:id', authenticateUser, requireAuth, (req, res) => {
   const db = getDb();
@@ -163,10 +140,6 @@ router.delete('/:id', authenticateUser, requireAuth, (req, res) => {
 
   if (!order) {
     return res.status(404).json({ error: 'Order not found' });
-  }
-
-  if (order.userId !== req.user.id && req.user.role !== 'admin') {
-    challengeService.solve('idor_order');
   }
 
   db.prepare('UPDATE orders SET status = ? WHERE id = ?').run('canceled', req.params.id);

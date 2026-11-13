@@ -2,7 +2,6 @@ const express = require('express');
 const router = express.Router();
 const { getDb } = require('../lib/db');
 const { authenticateUser } = require('../lib/insecurity');
-const challengeService = require('../lib/challengeService');
 
 /**
  * GET /api/reviews
@@ -24,8 +23,6 @@ router.get('/', (req, res) => {
 
 /**
  * POST /api/reviews
- * VULNERABLE TO STORED XSS (A05:2025 - Injection)
- * Comments are stored unescaped and returned raw
  */
 router.post('/', authenticateUser, (req, res) => {
   const { sandwichId, rating, comment } = req.body;
@@ -35,12 +32,6 @@ router.post('/', authenticateUser, (req, res) => {
 
   const userEmail = req.user ? req.user.email : (req.body.userEmail || 'anonymous@sandwich.shop');
   const numericRating = Number(rating) || 5;
-
-  // Check for XSS indicators
-  const xssPattern = /(<script|<img|<iframe|<svg|<body|onerror=|onload=|javascript:)/i;
-  if (xssPattern.test(comment)) {
-    challengeService.solve('xss_reviews');
-  }
 
   const db = getDb();
   const now = new Date().toISOString();

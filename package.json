@@ -1,7 +1,7 @@
 {
-  "name": "sandwich-shop",
+  "name": "vulnerable-sandwich-shop",
   "version": "1.0.0",
-  "description": "An intentionally vulnerable sandwich bar web application modeled after OWASP Juice Shop for security training, awareness, and CTFs",
+  "description": "Vulnerable Sandwich Shop web application",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -10,14 +10,9 @@
     "seed": "node lib/seed.js"
   },
   "keywords": [
-    "owasp",
-    "owasp-top-10",
-    "vulnerable-web-app",
-    "security-training",
-    "ctf",
-    "juice-shop-alternative",
+    "vulnerable-sandwich-shop",
     "sandwich-shop",
-    "pentesting"
+    "web-app"
   ],
   "author": "zawilaemma",
   "license": "MIT",

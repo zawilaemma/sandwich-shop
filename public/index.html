@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>OWASP Sandwich Shop - Insecure Web Application</title>
+  <title>Vulnerable Sandwich Shop</title>
   <link rel="icon" type="image/svg+xml" href="/images/logo.svg">
   <link rel="stylesheet" href="/css/style.css">
 </head>
@@ -13,16 +13,13 @@
   <header>
     <div class="navbar">
       <a href="#" class="brand" onclick="switchView('menu')">
-        <img src="/images/logo.svg" alt="Sandwich Shop Logo">
-        <span>Sandwich Shop</span>
-        <span class="brand-tag">OWASP 2025</span>
+        <img src="/images/logo.svg" alt="Vulnerable Sandwich Shop Logo">
+        <span>Vulnerable Sandwich Shop</span>
       </a>
 
       <ul class="nav-links">
         <li><a id="nav-menu" class="active" onclick="switchView('menu')">🥪 Menu</a></li>
         <li><a id="nav-custom" onclick="switchView('custom')">🛠️ Custom Sub</a></li>
-        <li><a id="nav-scoreboard" onclick="switchView('scoreboard')">🏆 Scoreboard</a></li>
-        <li><a id="nav-debug" onclick="switchView('debug')">🔧 Lab Tools</a></li>
       </ul>
 
       <div style="display:flex; align-items:center; gap:1rem;">
@@ -36,8 +33,8 @@
 
   <!-- Hero Banner -->
   <section class="hero">
-    <h1>Gourmet Subs & Insecurity on Rye</h1>
-    <p>An intentionally vulnerable sandwich bar application modeled after OWASP Juice Shop, showcasing the OWASP Top 10:2025 vulnerabilities.</p>
+    <h1>Gourmet Subs &amp; Handcrafted Sandwiches</h1>
+    <p>Freshly baked artisan breads, house-cured meats, and chef-crafted sandwiches made to order.</p>
     
     <div class="search-container">
       <input type="text" id="search-input" class="search-input" placeholder="Search sandwiches by name, bread, or toppings...">
@@ -66,14 +63,14 @@
 
     <!-- View 2: Custom Sub & Recipe Import -->
     <div id="view-custom" class="view-section" style="display:none;">
-      <div class="scoreboard-container" style="max-width:800px; margin:0 auto;">
+      <div class="panel-container" style="max-width:800px; margin:0 auto;">
         <h2 style="font-size:1.6rem; font-weight:800; margin-bottom:0.5rem;">🥪 Build Your Custom Sandwich</h2>
         <p style="color:#64748b; margin-bottom:1.5rem;">Create a custom recipe or import a saved recipe in JSON format into our deli inventory.</p>
 
         <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:1.25rem; margin-bottom:1.5rem;">
           <h3 style="font-size:1.1rem; margin-bottom:0.75rem;">Import Custom Recipe JSON</h3>
           <p style="font-size:0.85rem; color:#64748b; margin-bottom:0.75rem;">
-            Upload your serialized sandwich blueprint. Accepts custom bread types, artisanal condiments, and secret spice profiles.
+            Upload your serialized sandwich blueprint. Accepts custom bread types, artisanal condiments, and spice profiles.
           </p>
           <textarea id="recipe-json" class="form-control" rows="6" style="font-family:monospace; font-size:0.85rem; margin-bottom:1rem;">{
   "name": "Custom Pastrami Surprise",
@@ -81,88 +78,7 @@
   "toppings": ["Extra Swiss", "Pickled Jalapenos"],
   "sauce": "Chipotle Aioli"
 }</textarea>
-          <button class="btn btn-primary" onclick="importCustomRecipe()">Import & Validate Recipe</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- View 3: Scoreboard -->
-    <div id="view-scoreboard" class="view-section" style="display:none;">
-      <div class="scoreboard-container">
-        <div class="scoreboard-header">
-          <div>
-            <h2 style="font-size:1.6rem; font-weight:800;">🏆 Challenge Scoreboard</h2>
-            <p style="color:#64748b; font-size:0.9rem;">Track your progress exploiting the OWASP Top 10:2025 vulnerabilities in the Sandwich Shop.</p>
-          </div>
-          <button class="btn btn-outline btn-sm" onclick="resetScoreboard()">🔄 Reset Progress</button>
-        </div>
-
-        <div class="progress-bar-container">
-          <div id="scoreboard-progress-fill" class="progress-bar-fill"></div>
-          <span id="scoreboard-progress-text" class="progress-text">0 / 13 Challenges Solved (0%)</span>
-        </div>
-
-        <div style="margin-bottom:1.25rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
-          <button class="tab-btn active" onclick="loadScoreboard('all')">All</button>
-          <button class="tab-btn" onclick="loadScoreboard('A01')">A01 Broken Access</button>
-          <button class="tab-btn" onclick="loadScoreboard('A02')">A02 Misconfiguration</button>
-          <button class="tab-btn" onclick="loadScoreboard('A03')">A03 Supply Chain</button>
-          <button class="tab-btn" onclick="loadScoreboard('A04')">A04 Cryptographic</button>
-          <button class="tab-btn" onclick="loadScoreboard('A05')">A05 Injection</button>
-          <button class="tab-btn" onclick="loadScoreboard('A06')">A06 Insecure Design</button>
-          <button class="tab-btn" onclick="loadScoreboard('A07')">A07 Authentication</button>
-          <button class="tab-btn" onclick="loadScoreboard('A08')">A08 Integrity</button>
-          <button class="tab-btn" onclick="loadScoreboard('A09')">A09 Logging</button>
-          <button class="tab-btn" onclick="loadScoreboard('A10')">A10 Exceptions</button>
-        </div>
-
-        <table class="challenge-table">
-          <thead>
-            <tr>
-              <th style="width:45%;">Challenge & Description</th>
-              <th style="width:25%;">OWASP Category</th>
-              <th style="width:12%;">Difficulty</th>
-              <th style="width:8%;">Hint</th>
-              <th style="width:10%;">Status</th>
-            </tr>
-          </thead>
-          <tbody id="challenges-tbody">
-            <!-- Injected by app.js -->
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- View 4: Lab & Debug Tools -->
-    <div id="view-debug" class="view-section" style="display:none;">
-      <div class="scoreboard-container" style="max-width:800px; margin:0 auto;">
-        <h2 style="font-size:1.6rem; font-weight:800; margin-bottom:0.5rem;">🔧 Deli Security Lab Tools</h2>
-        <p style="color:#64748b; margin-bottom:1.5rem;">Explore auxiliary endpoints, configuration directories, and diagnostic utilities.</p>
-
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:1rem;">
-          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:1.25rem;">
-            <h4>📁 Backup Archive</h4>
-            <p style="font-size:0.85rem; color:#64748b; margin:0.5rem 0 1rem 0;">Direct access to the store's scheduled backup dumps.</p>
-            <a href="/backups/" target="_blank" class="btn btn-outline btn-sm">Browse /backups/</a>
-          </div>
-
-          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:1.25rem;">
-            <h4>🔍 Environment Diagnostics</h4>
-            <p style="font-size:0.85rem; color:#64748b; margin:0.5rem 0 1rem 0;">Exposes internal server environment settings and secrets.</p>
-            <a href="/api/debug/env" target="_blank" class="btn btn-outline btn-sm">Inspect /api/debug/env</a>
-          </div>
-
-          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:1.25rem;">
-            <h4>📜 Application Logs</h4>
-            <p style="font-size:0.85rem; color:#64748b; margin:0.5rem 0 1rem 0;">Live plaintext audit stream containing logged requests.</p>
-            <a href="/logs/app.log" target="_blank" class="btn btn-outline btn-sm">View /logs/app.log</a>
-          </div>
-
-          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:1.25rem;">
-            <h4>💥 Verbose Error Trigger</h4>
-            <p style="font-size:0.85rem; color:#64748b; margin:0.5rem 0 1rem 0;">Triggers unhandled 500 error to inspect the stack trace.</p>
-            <a href="/api/debug/error" target="_blank" class="btn btn-outline btn-sm">Trigger Error</a>
-          </div>
+          <button class="btn btn-primary" onclick="importCustomRecipe()">Import &amp; Validate Recipe</button>
         </div>
       </div>
     </div>
@@ -178,7 +94,7 @@
       <div style="margin-top:1.5rem; padding-top:1rem; border-top:2px dashed #e2e8f0;">
         <div class="form-group">
           <label>Coupon / Promo Code</label>
-          <input type="text" id="coupon-code" class="form-control" placeholder="Try 'FREESUB2025' or 'SANDWICH50'">
+          <input type="text" id="coupon-code" class="form-control" placeholder="Enter promo code">
         </div>
         <div class="form-group">
           <label>Special Instructions / Notes</label>
@@ -186,7 +102,7 @@
         </div>
         <div class="form-group">
           <label>VIP Verification Token (For Chef Specials)</label>
-          <input type="text" id="vip-token" class="form-control" placeholder="Required for Wagyu Truffle Melt">
+          <input type="text" id="vip-token" class="form-control" placeholder="Enter VIP token">
         </div>
 
         <div style="display:flex; justify-content:space-between; align-items:center; margin:1.5rem 0;">
@@ -241,8 +157,8 @@
         <input type="text" id="profile-address" class="form-control">
       </div>
       <div class="form-group">
-        <label>Account Role (User Privilege)</label>
-        <input type="text" id="profile-role" class="form-control" placeholder="customer">
+        <label>Account Role</label>
+        <input type="text" id="profile-role" class="form-control">
       </div>
       <button class="btn btn-primary" style="width:100%;" onclick="saveProfile()">Save Profile</button>
     </div>
@@ -282,8 +198,7 @@
 
   <!-- Footer -->
   <footer>
-    <p>🥪 <strong>OWASP Sandwich Shop</strong> - An intentionally vulnerable sandbox application modeled after <a href="https://github.com/juice-shop/juice-shop" target="_blank">OWASP Juice Shop</a>.</p>
-    <p style="margin-top:0.4rem; font-size:0.8rem; color:#94a3b8;">Created for cybersecurity training, code review, and CTFs demonstrating the <a href="https://top10.owasp.org/2025/" target="_blank">OWASP Top 10:2025</a>.</p>
+    <p>🥪 <strong>Vulnerable Sandwich Shop</strong> — Freshly handcrafted subs &amp; paninis.</p>
   </footer>
 
   <script src="/js/app.js"></script>
