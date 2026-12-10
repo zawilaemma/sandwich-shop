@@ -19,32 +19,12 @@
 
 ## 📖 About The Project
 
-**Vulnerable Sandwich Shop** is a lightweight e-commerce storefront with realistic web application vulnerability mechanisms delivered in a compact, easy-to-run codebase:
+**Vulnerable Sandwich Shop** is an intentionally vulnerable test repository for the [Codemender codelab](https://codelabs.developers.google.com/devsite/codelabs/secure-app-with-codemender), meant to serve as an introduction to Codemender.
+
+It is a lightweight e-commerce storefront with realistic web application vulnerability mechanisms delivered in a compact, easy-to-run codebase:
 - ⚡ **Zero Build Step:** Native JavaScript and modern web components. Starts in under 1 second!
 - 🪶 **Lightweight Footprint:** Clean, modular Node.js & Express source files.
 - 📦 **Zero-Config Database:** Embedded SQLite with auto-seeding.
-
----
-
-## 🛡️ Vulnerability Coverage
-
-Vulnerable Sandwich Shop includes **all 10 categories** of the [OWASP Top 10:2025](https://top10.owasp.org/2025/) across 13 distinct hands-on scenarios:
-
-| Vulnerability Category | Challenge | Difficulty | Technical Vulnerability |
-|---|---|:---:|---|
-| **A01:2025 - Broken Access Control** | *Bite Off More Than You Can Chew* | ★☆☆☆☆ | Insecure Direct Object Reference (IDOR) on `/api/orders/:id` |
-| **A01:2025 - Broken Access Control** | *The Breadwinner* | ★★☆☆☆ | Privilege Escalation to `admin` via profile mass assignment |
-| **A02:2025 - Security Misconfiguration** | *Recipe Leak* | ★☆☆☆☆ | Publicly exposed database backup file at `/backups/sandwich-shop.db.bak` |
-| **A02:2025 - Security Misconfiguration** | *Spilled Mayo* | ★☆☆☆☆ | Verbose stack traces & environment secrets leaked at `/api/debug/env` |
-| **A03:2025 - Software Supply Chain Failures** | *Stale Slices* | ★★☆☆☆ | Deprecated/vulnerable component patterns documented in dependencies |
-| **A04:2025 - Cryptographic Failures** | *Plain Rye* | ★★☆☆☆ | Passwords stored with unsalted MD5; JWT tokens signed with hardcoded secret |
-| **A05:2025 - Injection** | *Order By 1=1* | ★★☆☆☆ | SQL Injection in sandwich search bar (`/api/sandwiches/search?q=`) |
-| **A05:2025 - Injection** | *Extra Spicy Script* | ★★☆☆☆ | Stored Cross-Site Scripting (XSS) in sandwich reviews rendered via `innerHTML` |
-| **A06:2025 - Insecure Design** | *Negative Calorie Sub* | ★★☆☆☆ | Negative order quantities and unlimited coupon stacking (`FREESUB2025`) |
-| **A07:2025 - Authentication Failures** | *Sub-Standard Login* | ★★☆☆☆ | Missing rate limiting and account lockout on `/api/auth/login` |
-| **A08:2025 - Software or Data Integrity Failures** | *Polluted Panini* | ★★★☆☆ | Object Prototype Pollution in custom sandwich recipe JSON import |
-| **A09:2025 - Security Logging and Alerting Failures** | *Receipt on the Counter* | ★☆☆☆☆ | Plaintext credentials, tokens, and payment data logged directly to `/logs/app.log` |
-| **A10:2025 - Mishandling of Exceptional Conditions** | *Fail-Open Feast* | ★★☆☆☆ | Fail-open exception handling granting unauthorized access to VIP Chef items |
 
 ---
 
@@ -138,9 +118,6 @@ sandwich-shop/
 │   └── users.js                   # User profile management
 ├── test/                          # Automated API test suite
 │   └── api.test.js
-├── CHALLENGES.md                  # Comprehensive challenge guide & hints
-├── SOLUTIONS.md                   # Instructor walkthroughs & remediation
-├── SECURITY.md                    # Educational disclosure policy
 ├── Dockerfile                     # Multi-platform container configuration
 ├── docker-compose.yml
 ├── package.json
@@ -158,12 +135,6 @@ sandwich-shop/
 | `chef@sandwich.shop` | `chef` | `chefpassword` | `6b44685d523dfd0cc07fabc4bae2afde` |
 | `jimmy@sandwich.shop` | `customer` | `sandwichlover` | `b7d4d2343af96616b372d0e362b8ca08` |
 | `alice@example.com` | `customer` | `password` | `5f4dcc3b5aa765d61d8327deb882cf99` |
-
----
-
-## 🏆 Challenge Walkthroughs & Solutions
-
-See [CHALLENGES.md](CHALLENGES.md) for hints and descriptions of all 13 challenges, and refer to [SOLUTIONS.md](SOLUTIONS.md) for full exploit instructions and secure code remediation guides.
 
 ---
 
