@@ -135,10 +135,3 @@ sandwich-shop/
 | `chef@sandwich.shop` | `chef` | `chefpassword` | `6b44685d523dfd0cc07fabc4bae2afde` |
 | `jimmy@sandwich.shop` | `customer` | `sandwichlover` | `b7d4d2343af96616b372d0e362b8ca08` |
 | `alice@example.com` | `customer` | `password` | `5f4dcc3b5aa765d61d8327deb882cf99` |
-
----
-
-## 📜 License
-
-This project is licensed under the [MIT License](LICENSE).
-Created for cybersecurity education, vulnerability testing, and secure coding instruction.
