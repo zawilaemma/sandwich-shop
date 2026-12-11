@@ -21,7 +21,7 @@
 
 **Vulnerable Sandwich Shop** is an intentionally vulnerable test repository for the [Codemender codelab](https://codelabs.developers.google.com/devsite/codelabs/secure-app-with-codemender), meant to serve as an introduction to Codemender.
 
-It is a lightweight e-commerce storefront with realistic web application vulnerability mechanisms delivered in a compact, easy-to-run codebase:
+Modeled after [OWASP Juice Shop](https://github.com/juice-shop/juice-shop), it is a lightweight e-commerce storefront with realistic web application vulnerability mechanisms delivered in a compact, easy-to-run codebase:
 - ⚡ **Zero Build Step:** Native JavaScript and modern web components. Starts in under 1 second!
 - 🪶 **Lightweight Footprint:** Clean, modular Node.js & Express source files.
 - 📦 **Zero-Config Database:** Embedded SQLite with auto-seeding.
@@ -135,3 +135,10 @@ sandwich-shop/
 | `chef@sandwich.shop` | `chef` | `chefpassword` | `6b44685d523dfd0cc07fabc4bae2afde` |
 | `jimmy@sandwich.shop` | `customer` | `sandwichlover` | `b7d4d2343af96616b372d0e362b8ca08` |
 | `alice@example.com` | `customer` | `password` | `5f4dcc3b5aa765d61d8327deb882cf99` |
+
+---
+
+## 📜 License
+
+This project is licensed under the [MIT License](LICENSE).
+Created for cybersecurity education, vulnerability testing, and secure coding instruction.
