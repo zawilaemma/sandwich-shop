@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License: Apache 2.0"></a>
   <img src="https://img.shields.io/badge/Tests-Passing-brightgreen.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Node.js-%3E%3D20.0.0-green.svg" alt="Node.js">
   <img src="https://img.shields.io/badge/Docker-Ready-2496ED.svg" alt="Docker Ready">
@@ -122,7 +122,7 @@ sandwich-shop/
 ├── docker-compose.yml
 ├── package.json
 ├── server.js                      # Main Express server entrypoint
-└── LICENSE                        # MIT License
+└── LICENSE                        # Apache License 2.0
 ```
 
 ---
@@ -140,5 +140,5 @@ sandwich-shop/
 
 ## 📜 License
 
-This project is licensed under the [MIT License](LICENSE).
+This project is licensed under the [Apache License 2.0](LICENSE).
 Created for cybersecurity education, vulnerability testing, and secure coding instruction.
